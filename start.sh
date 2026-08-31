@@ -236,10 +236,16 @@
 	fi
 	
 	if [ -n "${NETWORK}" ]; then
-		echo "Adding network route..."
+		echo "Adding network routes..."
 		export LOCAL_GATEWAY=$(ip r | awk '/^def/{print $3}') # Get local Gateway
-		ip route add "$NETWORK" via "$LOCAL_GATEWAY" dev eth0 #Enable access to local lan
-		echo "$NETWORK" "routed to" "$LOCAL_GATEWAY" "on eth0"
+		IFS=',' read -a net_array <<< "$NETWORK"
+		for net in "${net_array[@]}"; do
+			net=$(echo "$net" | xargs)
+			if [ -n "$net" ]; then
+				ip route add "$net" via "$LOCAL_GATEWAY" dev eth0
+				echo "$net routed to $LOCAL_GATEWAY on eth0"
+			fi
+		done
 	fi
 	
 	
